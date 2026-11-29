@@ -1,36 +1,407 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3D Batik Kawung Bottle Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Studio 3D Botol Batik Kawung</title>
 <style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body {
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg-gradient: radial-gradient(circle at 50% 35%, #fcf9f2 0%, #ede4d3 100%);
+    --surface: rgba(255, 252, 245, 0.86);
+    --surface-strong: rgba(255, 252, 245, 0.96);
+    --border: rgba(127, 76, 32, 0.14);
+    --text: #3d2817;
+    --text-muted: rgba(61, 40, 23, 0.68);
+    --accent: #7f4c20;
+    --accent-text: #fffaf0;
+    --gold: #d4a853;
+    --gold-text: #2b1a0c;
+    --shadow: 0 12px 32px rgba(61, 40, 23, 0.14);
+  }
+
+  body.dark-theme {
+    --bg-gradient: radial-gradient(circle at 50% 35%, #2e1d13 0%, #140c07 100%);
+    --surface: rgba(38, 24, 15, 0.82);
+    --surface-strong: rgba(34, 21, 13, 0.96);
+    --border: rgba(216, 177, 106, 0.22);
+    --text: #f7efe2;
+    --text-muted: rgba(247, 239, 226, 0.68);
+    --accent: #d8b16a;
+    --accent-text: #24150b;
+    --gold: #5e3819;
+    --gold-text: #fff5e3;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  html, body {
     margin: 0;
-    background: radial-gradient(circle at 50% 35%, #fcf9f2 0%, #ede4d3 100%);
-    color: #3d2817;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg-gradient);
+    color: var(--text);
+    transition: background 0.35s ease, color 0.35s ease;
   }
-  #ui {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
-    background: rgba(255, 252, 245, 0.92); padding: 11px 16px;
-    border-radius: 14px; box-shadow: 0 10px 28px rgba(61, 40, 23, 0.14);
-    z-index: 10; backdrop-filter: blur(8px);
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
   }
-  button, label.btn {
-    border: none; border-radius: 9px; padding: 9px 14px; font-size: 13px;
-    font-weight: 600; cursor: pointer; background: #7f4c20; color: #fffaf0;
+  canvas:active {
+    cursor: grabbing;
   }
-  button.secondary { background: #d4a853; color: #2b1a0c; }
-  button:hover, label.btn:hover { opacity: 0.9; }
-  input[type="file"] { display: none; }
+
+  /* Header Atas */
+  #header {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 430px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .title-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px 16px;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    transition: background 0.35s ease, border-color 0.35s ease;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+
+  .title {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+
   #hint {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-    background: rgba(255, 252, 245, 0.88); padding: 7px 14px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; pointer-events: none;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+    transition: opacity 0.5s ease;
+    white-space: nowrap;
+  }
+
+  #texStatus {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    opacity: 1;
+    transition: opacity 0.4s ease;
+  }
+  #texStatus.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Dock Kontrol Bawah */
+  #ui {
+    position: fixed;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(94vw, 720px);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    z-index: 15;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: background 0.35s ease, border-color 0.35s ease;
+  }
+
+  @media (min-width: 680px) {
+    #ui {
+      width: auto;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      gap: 9px;
+    }
+  }
+
+  button.ctrl {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    min-height: 40px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(127, 76, 32, 0.1);
+    color: var(--text);
+    transition: transform 0.14s ease, background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  body.dark-theme button.ctrl {
+    background: rgba(216, 177, 106, 0.13);
+  }
+
+  button.ctrl:hover {
+    background: rgba(127, 76, 32, 0.18);
+  }
+  body.dark-theme button.ctrl:hover {
+    background: rgba(216, 177, 106, 0.22);
+  }
+
+  button.ctrl:active {
+    transform: scale(0.96);
+  }
+
+  button.ctrl.active {
+    background: var(--gold);
+    color: var(--gold-text);
+  }
+
+  button.ctrl.primary {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  button.ctrl:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  button.ctrl svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  /* Toast Notifikasi */
+  #toast {
+    position: fixed;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+    left: 50%;
+    transform: translate(-50%, 10px);
+    background: var(--surface-strong);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 25;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 680px) {
+    #toast {
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px);
+    }
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Modal Konsep & Filosofi */
+  #modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 14, 8, 0.52);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.26s ease;
+    z-index: 30;
+  }
+
+  @media (min-width: 640px) {
+    #modalOverlay {
+      align-items: center;
+      padding: 20px;
+    }
+  }
+
+  #modalOverlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--surface-strong);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 22px 22px 0 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow);
+    transform: translateY(24px);
+    transition: transform 0.26s ease;
+  }
+
+  @media (min-width: 640px) {
+    .modal-card {
+      border-radius: 22px;
+      padding: 24px;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+
+  #modalOverlay.open .modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  .modal-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .close-x {
+    border: none;
+    background: rgba(127, 76, 32, 0.12);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .info-section {
+    background: rgba(127, 76, 32, 0.06);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  body.dark-theme .info-section {
+    background: rgba(216, 177, 106, 0.07);
+  }
+
+  .info-section h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .info-section p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .transform-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .transform-list li {
+    margin-bottom: 6px;
+  }
+
+  .transform-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .modal-footer-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 13.5px;
+    font-weight: 700;
+    background: var(--accent);
+    color: var(--accent-text);
+    cursor: pointer;
+    margin-top: 4px;
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
@@ -38,18 +409,116 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/examples/js/exporters/GLTFExporter.js"></script>
 </head>
 <body>
-<div id="hint">Drag to rotate | Scroll to zoom | Pause spin before screenshot</div>
+
+<div id="header">
+  <div class="title-card">
+    <div class="eyebrow">Transformasi Geometri • GeoGebra</div>
+    <h1 class="title">Botol Batik Kawung 3D</h1>
+  </div>
+  <div id="hint">Seret / geser untuk putar • Cubit / gulir untuk zoom</div>
+  <div id="texStatus">Memuat motif batikos.png...</div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
 <div id="ui">
-  <label class="btn">
-    Upload GeoGebra PNG
-    <input id="fileInput" type="file" accept="image/*" />
-  </label>
-  <button id="spinBtn" class="secondary">Toggle Spin</button>
-  <button id="shotBtn">Save PNG Screenshot</button>
-  <button id="glbBtn">Download 3D Model (.GLB)</button>
+  <button id="spinBtn" class="ctrl active" type="button" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+      <path d="M21 3v5h-5"/>
+    </svg>
+    <span id="spinLabel">Putar</span>
+  </button>
+
+  <button id="resetBtn" class="ctrl" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M3 12h3m12 0h3M12 3v3m0 12v3"/>
+    </svg>
+    <span>Reset</span>
+  </button>
+
+  <button id="densityBtn" class="ctrl" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1"/>
+      <rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/>
+      <rect x="14" y="14" width="7" height="7" rx="1"/>
+    </svg>
+    <span id="densityLabel">Pola 1×</span>
+  </button>
+
+  <button id="themeBtn" class="ctrl" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+    </svg>
+    <span id="themeLabel">Tema</span>
+  </button>
+
+  <button id="infoBtn" class="ctrl" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 16v-4"/>
+      <path d="M12 8h.01"/>
+    </svg>
+    <span>Konsep</span>
+  </button>
+
+  <button id="glbBtn" class="ctrl primary" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    <span id="glbLabel">Unduh GLB</span>
+  </button>
+</div>
+
+<div id="modalOverlay" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Batik Kawung × Transformasi Geometri</h2>
+        <div class="modal-sub">Prototipe Aplikasi Desain GeoGebra pada Produk 3D</div>
+      </div>
+      <button id="closeModalX" class="close-x" type="button" aria-label="Tutup">×</button>
+    </div>
+
+    <div class="info-section">
+      <h3>Filosofi Motif Kawung</h3>
+      <p>
+        <strong>Batik Kawung</strong> adalah motif klasik Nusantara berbentuk empat kelopak simetris yang terinspirasi dari irisan buah aren (<em>kolang-kaling</em>). Pola ini melambangkan keselarasan, pengendalian diri, dan keseimbangan hidup.
+      </p>
+    </div>
+
+    <div class="info-section">
+      <h3>Konsep Matematis yang Diterapkan</h3>
+      <ul class="transform-list">
+        <li><strong>Rotasi (Perputaran):</strong> Bentuk dasar kelopak diputar sebesar 90°, 180°, dan 270° terhadap titik pusat untuk membentuk satu bunga Kawung utuh.</li>
+        <li><strong>Refleksi (Pencerminan):</strong> Kelopak dicerminkan terhadap sumbu koordinat maupun garis simetri agar lengkung motif presisi dan seimbang.</li>
+        <li><strong>Translasi (Pergeseran):</strong> Satu unit motif Kawung digeser secara teratur pada bidang Kartesius (<em>x, y</em>) untuk menyusun kisi pola batik yang menyeluruh.</li>
+        <li><strong>Dilatasi (Skala):</strong> Bentuk dasar diperbesar atau diperkecil dengan faktor skala tertentu untuk menciptakan lapisan luar dan inti dalam kelopak.</li>
+      </ul>
+    </div>
+
+    <button id="closeModalBtn" class="modal-footer-btn" type="button">Tutup Penjelasan</button>
+  </div>
 </div>
 
 <script>
+const BATIK_CANDIDATES = [
+  './batikos.png',
+  'https://raw.githubusercontent.com/NotActuallyEs/kawungproject/main/batikos.png',
+  'https://cdn.jsdelivr.net/gh/NotActuallyEs/kawungproject@main/batikos.png',
+  'https://raw.githubusercontent.com/NotActuallyEs/kawungproject/master/batikos.png'
+];
+
+const BOTTLE_RADIUS = 0.94;
+const SLEEVE_HEIGHT = 3.22;
+const SLEEVE_CIRCUMFERENCE = 2 * Math.PI * BOTTLE_RADIUS;
+const CYL_ASPECT = SLEEVE_CIRCUMFERENCE / SLEEVE_HEIGHT;
+
 function makeStudioEnv(renderer) {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -64,10 +533,18 @@ function makeStudioEnv(renderer) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 256);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.fillRect(55, 24, 90, 115);
-  ctx.fillStyle = 'rgba(255, 245, 224, 0.65)';
-  ctx.fillRect(320, 38, 125, 95);
+  // Soft studio light panels agar kilau emas terlihat halus
+  const soft1 = ctx.createRadialGradient(100, 82, 8, 100, 82, 85);
+  soft1.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+  soft1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = soft1;
+  ctx.fillRect(10, 0, 180, 175);
+
+  const soft2 = ctx.createRadialGradient(382, 85, 8, 382, 85, 92);
+  soft2.addColorStop(0, 'rgba(255, 245, 224, 0.72)');
+  soft2.addColorStop(1, 'rgba(255, 245, 224, 0)');
+  ctx.fillStyle = soft2;
+  ctx.fillRect(280, 0, 200, 185);
 
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -81,7 +558,7 @@ function makeStudioEnv(renderer) {
   return envRT.texture;
 }
 
-function makeDefaultKawungTexture() {
+function makeDefaultKawungCanvas() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
@@ -117,11 +594,7 @@ function makeDefaultKawungTexture() {
       drawPetal(gx * cell, gy * cell, 0.5, '#7f4c20');
     }
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.encoding = THREE.sRGBEncoding;
-  return tex;
+  return c;
 }
 
 function makeFloorShadow() {
@@ -129,26 +602,28 @@ function makeFloorShadow() {
   c.width = 256;
   c.height = 256;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(128, 128, 18, 128, 128, 122);
-  g.addColorStop(0.0, 'rgba(55, 34, 18, 0.34)');
-  g.addColorStop(0.45, 'rgba(55, 34, 18, 0.14)');
+  const g = ctx.createRadialGradient(128, 128, 16, 128, 128, 124);
+  g.addColorStop(0.0, 'rgba(42, 24, 11, 0.40)');
+  g.addColorStop(0.38, 'rgba(48, 28, 14, 0.18)');
+  g.addColorStop(0.7, 'rgba(55, 34, 18, 0.06)');
   g.addColorStop(1.0, 'rgba(55, 34, 18, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
 
   const tex = new THREE.CanvasTexture(c);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8), mat);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.9), mat);
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = -2.06;
   return plane;
 }
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf3ede1);
+const LIGHT_BG = new THREE.Color(0xf3ede1);
+const DARK_BG = new THREE.Color(0x1b120c);
+scene.background = LIGHT_BG.clone();
 
 const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(1.3, 1.15, 7.2);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -162,40 +637,76 @@ scene.environment = makeStudioEnv(renderer);
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(0, 0.35, 0);
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minPolarAngle = 0.25;
+controls.maxPolarAngle = Math.PI * 0.62;
+controls.target.set(0, 0.42, 0);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.38));
-const keyLight = new THREE.DirectionalLight(0xfff9ee, 0.95);
+function getHeroDistance() {
+  const aspect = window.innerWidth / window.innerHeight;
+  const isCompact = window.innerWidth < 680;
+  const targetHeightSpan = isCompact ? 7.35 : 6.45;
+  const targetWidthSpan = isCompact ? 2.75 : 2.9;
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const distHeight = targetHeightSpan / (2 * Math.tan(vFov / 2));
+  const distWidth = targetWidthSpan / (2 * Math.tan(vFov / 2) * Math.max(aspect, 0.36));
+  return Math.max(distHeight, distWidth);
+}
+
+function getHeroPosition() {
+  const d = getHeroDistance();
+  return new THREE.Vector3(d * 0.176, 0.42 + d * 0.108, d * 0.978);
+}
+
+function updateZoomBounds() {
+  const d = getHeroDistance();
+  controls.minDistance = Math.max(3.6, d * 0.45);
+  controls.maxDistance = Math.max(13.5, d * 1.65);
+}
+
+camera.position.copy(getHeroPosition());
+updateZoomBounds();
+
+// Pencahayaan studio hangat
+scene.add(new THREE.AmbientLight(0xffffff, 0.40));
+const keyLight = new THREE.DirectionalLight(0xfff9ee, 0.96);
 keyLight.position.set(4, 7, 5);
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0xffe9c7, 0.45);
+
+const rimLight = new THREE.DirectionalLight(0xffe9c7, 0.48);
 rimLight.position.set(-5, 3, -4);
 scene.add(rimLight);
 
-scene.add(makeFloorShadow());
+const fillLight = new THREE.DirectionalLight(0xfff5e4, 0.28);
+fillLight.position.set(-4, -1, 4);
+scene.add(fillLight);
+
+const floorShadow = makeFloorShadow();
+scene.add(floorShadow);
 
 const bottle = new THREE.Group();
 scene.add(bottle);
 
 const espressoMat = new THREE.MeshStandardMaterial({
   color: 0x3b2416,
-  roughness: 0.42,
+  roughness: 0.40,
   metalness: 0.18
 });
 const champagneGold = new THREE.MeshStandardMaterial({
   color: 0xd8b16a,
-  roughness: 0.24,
-  metalness: 0.82
+  roughness: 0.22,
+  metalness: 0.84,
+  envMapIntensity: 1.2
 });
 
-const kawungTex = makeDefaultKawungTexture();
+const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
 const wrapMat = new THREE.MeshStandardMaterial({
-  map: kawungTex,
   roughness: 0.48,
   metalness: 0.04
 });
 
-// Sleek rounded base foot
+// Alas kaki botol membulat
 const basePts = [
   new THREE.Vector2(0.0, -2.05),
   new THREE.Vector2(0.82, -2.05),
@@ -206,28 +717,32 @@ const basePts = [
 ];
 bottle.add(new THREE.Mesh(new THREE.LatheGeometry(basePts, 72), espressoMat));
 
-// Bottom gold trim ring
+// Cincin emas bawah
 const botRing = new THREE.Mesh(new THREE.TorusGeometry(0.942, 0.017, 16, 72), champagneGold);
 botRing.rotation.x = Math.PI / 2;
 botRing.position.y = -1.77;
 bottle.add(botRing);
 
-// Tall Batik Kawung sleeve (y = -1.77 to +1.45)
-const bodyWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.94, 3.22, 72, 1, true), wrapMat);
+// Lapisan motif Batik Kawung (y = -1.77 s/d +1.45)
+const bodyWrap = new THREE.Mesh(
+  new THREE.CylinderGeometry(BOTTLE_RADIUS, BOTTLE_RADIUS, SLEEVE_HEIGHT, 72, 1, true),
+  wrapMat
+);
 bodyWrap.position.y = -0.16;
+bodyWrap.rotation.y = Math.PI; // Pindahkan sambungan tekstur ke belakang
 bottle.add(bodyWrap);
 
-const innerCore = new THREE.Mesh(new THREE.CylinderGeometry(0.925, 0.925, 3.22, 48), espressoMat);
+const innerCore = new THREE.Mesh(new THREE.CylinderGeometry(0.925, 0.925, SLEEVE_HEIGHT, 48), espressoMat);
 innerCore.position.y = -0.16;
 bottle.add(innerCore);
 
-// Top gold trim ring
+// Cincin emas atas
 const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.942, 0.017, 16, 72), champagneGold);
 topRing.rotation.x = Math.PI / 2;
 topRing.position.y = 1.45;
 bottle.add(topRing);
 
-// Smoothly curved champagne-gold shoulder + neck
+// Bahu & leher botol champagne-gold
 const shoulderPts = [
   new THREE.Vector2(0.94, 1.45),
   new THREE.Vector2(0.935, 1.56),
@@ -241,12 +756,12 @@ const shoulderPts = [
 ];
 bottle.add(new THREE.Mesh(new THREE.LatheGeometry(shoulderPts, 72), champagneGold));
 
-// Collar ring
+// Cincin leher
 const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.445, 0.055, 56), champagneGold);
 collar.position.y = 2.34;
 bottle.add(collar);
 
-// Beveled matte espresso cap
+// Tutup botol matte espresso
 const capPts = [
   new THREE.Vector2(0.0, 2.36),
   new THREE.Vector2(0.445, 2.36),
@@ -257,70 +772,236 @@ const capPts = [
 ];
 bottle.add(new THREE.Mesh(new THREE.LatheGeometry(capPts, 64), espressoMat));
 
-// Sleek arch carry loop
+// Gagang lengkung atas
 const arch = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 16, 48, Math.PI), champagneGold);
 arch.position.y = 2.81;
 bottle.add(arch);
 
-document.getElementById('fileInput').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const tex = new THREE.Texture(img);
-      tex.needsUpdate = true;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 1.5);
-      tex.encoding = THREE.sRGBEncoding;
-      wrapMat.map = tex;
-      wrapMat.needsUpdate = true;
-    };
-    img.src = ev.target.result;
+// Manajemen Tekstur Batik & Kerapatan Pola
+let currentSourceCanvas = makeDefaultKawungCanvas();
+let patternDensity = 1; // 1, 2, atau 3
+
+function applyCanvasTexture(canvas, density) {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = maxAnisotropy;
+
+  const imgAspect = canvas.width / canvas.height;
+  const ry = density;
+  const idealRx = (CYL_ASPECT * ry) / imgAspect;
+  const rx = Math.max(1, Math.round(idealRx));
+
+  tex.repeat.set(rx, ry);
+  // Pastikan pusat motif menghadap langsung ke depan kamera
+  tex.offset.set(rx % 2 === 0 ? 0.5 : 0, 0);
+  tex.needsUpdate = true;
+
+  if (wrapMat.map) wrapMat.map.dispose();
+  wrapMat.map = tex;
+  wrapMat.needsUpdate = true;
+}
+
+// Pasang tekstur cadangan dulu agar langsung tampil tanpa jeda kosong
+applyCanvasTexture(currentSourceCanvas, patternDensity);
+
+function imageToCanvas(img) {
+  const maxDim = 2048;
+  const rawW = img.naturalWidth || img.width;
+  const rawH = img.naturalHeight || img.height;
+  const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
+  const w = Math.max(1, Math.round(rawW * scale));
+  const h = Math.max(1, Math.round(rawH * scale));
+
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  // Latar krem batik agar PNG transparan dari GeoGebra tetap menyatu mulus
+  ctx.fillStyle = '#faf6ec';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  return c;
+}
+
+function loadImageWithCandidates(urls, index = 0) {
+  const statusEl = document.getElementById('texStatus');
+  if (index >= urls.length) {
+    statusEl.textContent = 'Menggunakan motif bawaan';
+    setTimeout(() => statusEl.classList.add('hidden'), 2200);
+    return;
+  }
+
+  const url = urls[index];
+  const img = new Image();
+  if (/^https?:\/\//i.test(url) && !url.startsWith(window.location.origin)) {
+    img.crossOrigin = 'anonymous';
+  }
+
+  img.onload = () => {
+    currentSourceCanvas = imageToCanvas(img);
+    applyCanvasTexture(currentSourceCanvas, patternDensity);
+    statusEl.textContent = 'Motif batikos.png siap!';
+    setTimeout(() => statusEl.classList.add('hidden'), 1800);
   };
-  reader.readAsDataURL(file);
-});
+
+  img.onerror = () => {
+    loadImageWithCandidates(urls, index + 1);
+  };
+
+  img.src = url;
+}
+
+loadImageWithCandidates(BATIK_CANDIDATES);
+
+// UI & Interaksi
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+}
 
 let autoSpin = true;
-document.getElementById('spinBtn').addEventListener('click', () => { autoSpin = !autoSpin; });
+let isUserDragging = false;
+let isResettingCamera = false;
+const resetTargetPos = new THREE.Vector3();
+const resetTargetLook = new THREE.Vector3(0, 0.42, 0);
 
-document.getElementById('shotBtn').addEventListener('click', () => {
-  renderer.render(scene, camera);
-  const a = document.createElement('a');
-  a.download = 'Batik_Kawung_3D_Bottle.png';
-  a.href = renderer.domElement.toDataURL('image/png');
-  a.click();
+const hintEl = document.getElementById('hint');
+controls.addEventListener('start', () => {
+  isUserDragging = true;
+  isResettingCamera = false;
+  hintEl.style.opacity = '0.45';
+});
+controls.addEventListener('end', () => {
+  isUserDragging = false;
 });
 
-document.getElementById('glbBtn').addEventListener('click', () => {
+const spinBtn = document.getElementById('spinBtn');
+const spinLabel = document.getElementById('spinLabel');
+spinBtn.addEventListener('click', () => {
+  autoSpin = !autoSpin;
+  spinBtn.classList.toggle('active', autoSpin);
+  spinBtn.setAttribute('aria-pressed', String(autoSpin));
+  spinLabel.textContent = autoSpin ? 'Putar' : 'Jeda';
+  showToast(autoSpin ? 'Putar otomatis aktif' : 'Putar otomatis dijeda');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  resetTargetPos.copy(getHeroPosition());
+  isResettingCamera = true;
+  showToast('Kamera dikembalikan ke posisi awal');
+});
+
+const densityLabel = document.getElementById('densityLabel');
+document.getElementById('densityBtn').addEventListener('click', () => {
+  patternDensity = patternDensity >= 3 ? 1 : patternDensity + 1;
+  densityLabel.textContent = `Pola ${patternDensity}×`;
+  applyCanvasTexture(currentSourceCanvas, patternDensity);
+  showToast(`Kerapatan motif: ${patternDensity}×`);
+});
+
+let isDarkTheme = false;
+const themeLabel = document.getElementById('themeLabel');
+document.getElementById('themeBtn').addEventListener('click', () => {
+  isDarkTheme = !isDarkTheme;
+  document.body.classList.toggle('dark-theme', isDarkTheme);
+  scene.background = (isDarkTheme ? DARK_BG : LIGHT_BG).clone();
+  rimLight.intensity = isDarkTheme ? 0.85 : 0.48;
+  fillLight.intensity = isDarkTheme ? 0.36 : 0.28;
+  floorShadow.material.opacity = isDarkTheme ? 0.55 : 1.0;
+  themeLabel.textContent = isDarkTheme ? 'Gelap' : 'Tema';
+  showToast(isDarkTheme ? 'Latar galeri gelap' : 'Latar studio krem');
+});
+
+// Modal Konsep
+const modalOverlay = document.getElementById('modalOverlay');
+function setModalOpen(open) {
+  modalOverlay.classList.toggle('open', open);
+  modalOverlay.setAttribute('aria-hidden', String(!open));
+}
+document.getElementById('infoBtn').addEventListener('click', () => setModalOpen(true));
+document.getElementById('closeModalX').addEventListener('click', () => setModalOpen(false));
+document.getElementById('closeModalBtn').addEventListener('click', () => setModalOpen(false));
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) setModalOpen(false);
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalOverlay.classList.contains('open')) {
+    setModalOpen(false);
+  }
+});
+
+// Ekspor GLB
+const glbBtn = document.getElementById('glbBtn');
+const glbLabel = document.getElementById('glbLabel');
+glbBtn.addEventListener('click', () => {
+  glbBtn.disabled = true;
+  glbLabel.textContent = 'Memproses...';
+
   const exporter = new THREE.GLTFExporter();
   exporter.parse(
     bottle,
     (result) => {
-      const blob = result instanceof ArrayBuffer
+      const isBinary = result instanceof ArrayBuffer;
+      const blob = isBinary
         ? new Blob([result], { type: 'model/gltf-binary' })
         : new Blob([JSON.stringify(result)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = result instanceof ArrayBuffer ? 'Batik_Kawung_Bottle.glb' : 'Batik_Kawung_Bottle.gltf';
+      a.href = url;
+      a.download = isBinary ? 'Botol_Batik_Kawung_3D.glb' : 'Botol_Batik_Kawung_3D.gltf';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      glbBtn.disabled = false;
+      glbLabel.textContent = 'Unduh GLB';
+      showToast('Model .GLB berhasil diunduh!');
     },
-    (err) => { console.error(err); alert('Export failed: ' + err); },
+    (err) => {
+      console.error(err);
+      glbBtn.disabled = false;
+      glbLabel.textContent = 'Unduh GLB';
+      showToast('Gagal mengekspor model 3D');
+    },
     { binary: true }
   );
 });
 
+// Responsif saat ukuran layar / orientasi HP berubah
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  updateZoomBounds();
+  if (!isUserDragging && !isResettingCamera) {
+    resetTargetPos.copy(getHeroPosition());
+    camera.position.copy(resetTargetPos);
+  }
 });
 
 function animate() {
   requestAnimationFrame(animate);
-  if (autoSpin) bottle.rotation.y += 0.006;
+
+  if (autoSpin && !isUserDragging) {
+    bottle.rotation.y += 0.0055;
+  }
+
+  if (isResettingCamera) {
+    camera.position.lerp(resetTargetPos, 0.1);
+    controls.target.lerp(resetTargetLook, 0.1);
+    if (camera.position.distanceTo(resetTargetPos) < 0.02) {
+      camera.position.copy(resetTargetPos);
+      controls.target.copy(resetTargetLook);
+      isResettingCamera = false;
+    }
+  }
+
   controls.update();
   renderer.render(scene, camera);
 }
